@@ -1,0 +1,11 @@
+Temperature sensor bench notes (fictional example)
+
+1. Bench test
+We sampled a stationary temperature sensor once per second for one minute.
+The raw readings had a standard deviation of 0.6 degrees Celsius. After a
+five-sample moving average, the standard deviation was 0.3 degrees Celsius.
+No calibrated reference thermometer was available. There was no field trial.
+
+2. Follow-up
+Compare against a calibrated reference at several stable temperatures.
+Check how long the filter takes to respond to a sudden temperature change.
