@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; connect-src 'self'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src 'none'">
+<title>SURF Meeting Assistant</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><div class="logo">▥</div><div><h1>SURF Meeting Assistant</h1><p id="sceneLabel">研究问答 · 多份背景资料</p></div></div><div class="actions"><label><input id="pin" type="checkbox"> 置顶</label><button id="materialsButton">背景资料</button><button id="settingsButton">设置</button><button class="primary" id="listenButton">开始监听</button></div></header>
+<div class="statusbar"><span id="statusDot" class="dot"></span><span id="status">正在加载…</span><div class="volume">音量 <meter id="volume" min="0" max="1" value="0"></meter></div></div>
+<div id="errorBanner" class="error" role="alert" hidden><span id="error"></span></div>
+<main>
+<section class="transcriptPanel"><div class="sectionTitle"><h2>MEETING TRANSCRIPT</h2><button id="flushButton" title="立即结束当前语音段">提交语音段</button></div><div id="transcript" class="transcript" aria-live="polite"><p class="placeholder">英文会议字幕将在这里显示。<br>先在设置中填写 API 密钥，再打开 Zoom 并开始监听。</p></div><div class="transcriptControls"><label><input id="auto" type="checkbox" checked> <span id="autoLabel">自动识别提问并生成回答</span></label><button id="latestButton">回答最近一段</button></div></section>
+<section class="answerPanel"><div class="sectionTitle"><h2 id="answerHeading">✦ YOUR SPOKEN ANSWER</h2><div class="actions"><button id="smaller">小</button><button id="larger">大</button><button id="copyButton">复制</button></div></div>
+<div id="answerScroll" class="answerScroll"><div id="welcome"><div class="quote">“</div><h3 id="welcomeTitle">Ready when the question comes.</h3><p>在“背景资料”中添加论文、简历或项目说明，勾选本次使用的资料，并选择回答场景。</p><button id="demoButton">查看 SURF 离线演示</button></div><div id="answerContent" hidden><div id="demoLabel" class="demoLabel" hidden>离线演示 · 预写示例</div><p id="question" class="question"></p><p id="answer" class="answer" aria-live="polite"></p><details id="supportDetails"><summary>来源与限制</summary><p id="support"></p></details></div></div>
+<div class="answerControls"><div class="actions"><button id="historyButton">问答记录 0</button><button id="exportButton">导出</button><span id="generating" hidden>正在生成…</span><button id="cancelButton" hidden>取消生成</button><button id="clearButton" class="pushRight">清空</button></div><form id="questionForm"><input id="manual" placeholder="手动输入英文问题…" maxlength="12000" autocomplete="off"><button class="primary" id="answerButton" type="submit">回答</button></form></div></section>
+</main>
+<footer><span id="libraryStatus">Windows v1.3.0 · 背景资料加载中</span><span>转写发送音频；生成回答发送勾选资料 · API 按量计费</span></footer>
+<dialog id="settingsDialog"><form id="settingsForm"><h3>设置</h3><label>OpenAI API 密钥<input id="key" type="password" placeholder="填写自己的 API 密钥" autocomplete="off" spellcheck="false"></label><p class="hint" id="keyHint">密钥只保存在本次运行的内存中，退出后需要重新填写。</p><label>回答模型<input id="model" value="gpt-5.5" spellcheck="false"></label><p class="hint">转写沿用 gpt-live-transcribe。请使用有 API 余额与模型权限的账号。</p><label><input id="web" type="checkbox"> 需要时联网查文献（会增加等待与用量）</label><label>语音阈值：<span id="thresholdLabel">0.004</span><input id="threshold" type="range" min="0.001" max="0.025" step="0.001" value="0.004"></label><p class="hint">语音没触发时调低，背景声音持续触发时调高。</p><div class="notice">声音来源：Windows 系统播放音频。<br>请关闭其他音乐、视频和提示音；不采集你的麦克风。</div><div class="dialogActions"><button type="button" id="settingsClose">取消</button><button class="primary" type="submit">保存设置</button></div></form></dialog>
+<dialog id="historyDialog"><h3>问答记录</h3><div id="history"></div><div class="dialogActions"><button id="historyClose">关闭</button></div></dialog>
+<dialog id="materialsDialog" class="materialsDialog"><h3>背景资料</h3>
+<p class="hint">添加资料会保存到这台电脑。只有勾选的内容会在生成回答时发送给 OpenAI；移除条目不会删除原文件。</p>
+<div class="libraryToolbar"><label>回答场景 <select id="libraryMode"><option value="qa">研究问答 · 英文</option><option value="interview">面试回答 · 英文</option><option value="retell-zh">忠实转述 · 中文</option><option value="retell-en">忠实转述 · 英文</option></select></label><span id="selectionSummary"></span></div>
+<div class="libraryToolbar"><label>新资料身份 <select id="importRole"><option value="reference">参考文献 / 他人的工作</option><option value="self">自己的研究 / 经历</option></select></label><button class="primary" id="addDocuments">添加资料…</button><button id="restoreDocuments">恢复内置资料</button></div>
+<p class="hint">支持 PDF、TXT、Markdown。单文件 ≤ 8 MB，PDF ≤ 100 页；扫描版需先识别文字。勾选内容合计 ≤ 16 万字符。</p>
+<p id="importProgress" class="hint" role="status"></p><p id="libraryError" class="libraryError" role="alert" hidden></p>
+<div id="documentList" class="documentList"></div>
+<p class="hint">请检查预览中的公式、表格和符号。切换资料或场景后，旧记录保留，但不再用作新回答的上下文。转写仍针对英文语音。</p>
+<div class="dialogActions"><button id="materialsClose">完成</button></div></dialog>
+<dialog id="previewDialog" class="materialsDialog"><h3 id="previewName">资料预览</h3><p class="hint">以下是实际保存并用于回答的提取文字；请核对关键公式和数值。</p><textarea id="previewText" readonly aria-label="提取文字"></textarea><div class="dialogActions"><button id="previewClose">关闭</button></div></dialog>
+<script src="renderer.js"></script>
+</body></html>
